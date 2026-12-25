@@ -3654,7 +3654,7 @@ pub fn show(app: &mut App, ctx: &Context) {
         }
         Dialog::Updates => {
             use crate::updates::UpdateState;
-            let version = env!("CARGO_PKG_VERSION");
+            let version = crate::rui_brand::display_version();
             let close_label = tr("dialog.close");
             let install = app.installer.get();
             match app.updates.get() {
@@ -3680,11 +3680,12 @@ pub fn show(app: &mut App, ctx: &Context) {
                         }
                         Some(Action::TryAgain) => {
                             match r.installer.clone().zip(crate::updates::install_target()) {
-                                Some((package, target)) => app.installer.start(
+                                Some((package, target)) => app.installer.start_with_mirror(
                                     r.version.clone(),
                                     package,
                                     target,
                                     Some(ctx.clone()),
+                                    &app.settings.update_mirror_prefix,
                                 ),
                                 None => {
                                     let url = r.download.clone().unwrap_or_else(|| r.page.clone());
@@ -3764,11 +3765,12 @@ pub fn show(app: &mut App, ctx: &Context) {
                     }) {
                         Some(usize::MAX) => {
                             if let Some((package, target)) = in_place {
-                                app.installer.start(
+                                app.installer.start_with_mirror(
                                     r.version.clone(),
                                     package,
                                     target,
                                     Some(ctx.clone()),
+                                    &app.settings.update_mirror_prefix,
                                 );
                             }
                         }

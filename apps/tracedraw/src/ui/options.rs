@@ -7596,6 +7596,14 @@ fn global_general_page(app: &mut App, ui: &mut Ui) {
     if !crate::updates::store_install() {
         ui.checkbox(&mut app.settings.check_updates, tr("options.check_updates"))
             .rich_tip(tr("options.check_updates_tip"));
+        ui.horizontal(|ui| {
+            ui.label("更新下载加速前缀（可选）：");
+            ui.add(
+                egui::TextEdit::singleline(&mut app.settings.update_mirror_prefix)
+                    .desired_width(240.0)
+                    .hint_text("留空直连 GitHub，例如 https://gh-proxy.com/"),
+            );
+        });
     }
     // An Android copy from the release page's APK (#6577), off unless
     // ticked: told when a newer release is out.

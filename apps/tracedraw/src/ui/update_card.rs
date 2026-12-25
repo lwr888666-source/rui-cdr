@@ -66,8 +66,13 @@ pub fn update_now(app: &mut App, ctx: &Context, release: &Release, target: Optio
     }
     match plan(release, target) {
         Plan::Install(package, target) => {
-            app.installer
-                .start(release.version.clone(), package, target, Some(ctx.clone()));
+            app.installer.start_with_mirror(
+                release.version.clone(),
+                package,
+                target,
+                Some(ctx.clone()),
+                &app.settings.update_mirror_prefix,
+            );
         }
         Plan::Details => app.dialog = Dialog::Updates,
     }
@@ -101,7 +106,7 @@ pub fn show(app: &mut App, ctx: &Context) {
     let Some(release) = release(app) else {
         return;
     };
-    let version = env!("CARGO_PKG_VERSION");
+    let version = crate::rui_brand::display_version();
     // Once an install was started the card shows its progress as the
     // update dialog does; before, a line of text.
     let phase = crate::ui::update_progress::phase(&install, app.installer.progress());

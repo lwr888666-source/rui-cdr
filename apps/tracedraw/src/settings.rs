@@ -1779,6 +1779,10 @@ pub struct Settings {
     /// A release the user chose to skip: not offered again at start.
     #[serde(default)]
     pub skipped_update: String,
+    /// Optional download acceleration mirror prefix (e.g. `https://gh-proxy.com/`)
+    /// prepended to GitHub release asset URLs when updating Rui.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub update_mirror_prefix: String,
     /// The newest release the last check found that this version is
     /// older than: while it is not installed or skipped, every start asks
     /// again, so the update card shows at each start until it is done.
@@ -4081,6 +4085,7 @@ impl Default for Settings {
             apk_update_notice: false,
             last_update_check: 0,
             skipped_update: String::new(),
+            update_mirror_prefix: String::new(),
             pending_update: String::new(),
             script_filters: Vec::new(),
             plugins: Vec::new(),

@@ -20,9 +20,9 @@ use serde::Deserialize;
 use std::sync::{Arc, Mutex};
 
 /// The project's latest release, as GitHub describes it.
-pub const LATEST_URL: &str = "https://api.github.com/repos/tracedraw/tracedraw/releases/latest";
+pub const LATEST_URL: &str = crate::rui_brand::LATEST_RELEASE_URL;
 /// The release list, for when no download fits this system.
-pub const RELEASES_PAGE: &str = "https://github.com/tracedraw/tracedraw/releases";
+pub const RELEASES_PAGE: &str = crate::rui_brand::RELEASES_PAGE_URL;
 /// TraceDraw's page in the Microsoft Store (the browser version offers it
 /// on Windows).
 pub const MICROSOFT_STORE_PAGE: &str = "https://apps.microsoft.com/detail/9P50L12VHF33";
@@ -95,15 +95,25 @@ struct ApiRelease {
     assets: Vec<Asset>,
 }
 
-/// `1.2.3` from `v1.2.3` (pre-release parts after `-` are dropped).
-fn parse_version(s: &str) -> Option<(u64, u64, u64)> {
+/// `(major, minor, patch, rui_rev)` from `v1.2.3` or `v1.2.3-rui.2`.
+/// Non-`rui` pre-release suffixes (like `-rc1`) drop to `rui_rev = 0`.
+fn parse_version(s: &str) -> Option<(u64, u64, u64, u64)> {
     let s = s.trim().trim_start_matches(['v', 'V']);
-    let core = s.split(['-', '+']).next()?;
+    let s = s.split('+').next()?;
+    let (core, pre) = match s.split_once('-') {
+        Some((c, p)) => (c, Some(p)),
+        None => (s, None),
+    };
     let mut it = core.split('.').map(|p| p.parse::<u64>());
     let major = it.next()?.ok()?;
     let minor = it.next().unwrap_or(Ok(0)).ok()?;
     let patch = it.next().unwrap_or(Ok(0)).ok()?;
-    Some((major, minor, patch))
+    let rui_rev = pre
+        .and_then(|p| p.strip_prefix("rui."))
+        .and_then(|n| n.split('.').next())
+        .and_then(|n| n.parse::<u64>().ok())
+        .unwrap_or(0);
+    Some((major, minor, patch, rui_rev))
 }
 
 /// Whether `tag` names a version later than `current`.
@@ -174,8 +184,18 @@ pub fn asset_names(version: &str, os: &str, arch: &str, kind: Kind) -> Vec<Strin
         ("linux", Kind::AppImage) => format!("tracedraw-{version}-linux-{a}.AppImage"),
         ("linux", Kind::Tarball) => format!("tracedraw-{version}-linux-{a}.tar.gz"),
         ("linux", Kind::Deb) => format!("tracedraw_{version}_{deb}.deb"),
-        ("windows", Kind::Setup) => format!("tracedraw-{version}-windows-{a}-setup.exe"),
-        ("windows", Kind::Portable) => format!("tracedraw-{version}-windows-{a}-portable.zip"),
+        ("windows", Kind::Setup) => {
+            return vec![
+                format!("Rui-{version}-windows-{a}-setup.exe"),
+                format!("tracedraw-{version}-windows-{a}-setup.exe"),
+            ];
+        }
+        ("windows", Kind::Portable) => {
+            return vec![
+                format!("Rui-{version}-windows-{a}-portable.zip"),
+                format!("tracedraw-{version}-windows-{a}-portable.zip"),
+            ];
+        }
         ("macos", Kind::Dmg) => format!("tracedraw-{version}-macos-{a}.dmg"),
         _ => return Vec::new(),
     };
@@ -465,7 +485,7 @@ impl Checker {
                     Ok(r) if r.status == 200 => {
                         match parse_latest(
                             &r.body,
-                            env!("CARGO_PKG_VERSION"),
+                            crate::rui_brand::display_version(),
                             "web",
                             "wasm32",
                             Kind::Other,
@@ -494,7 +514,7 @@ impl Checker {
                 let result = fetch().and_then(|json| {
                     parse_latest(
                         &json,
-                        env!("CARGO_PKG_VERSION"),
+                        crate::rui_brand::display_version(),
                         std::env::consts::OS,
                         update_arch(
                             std::env::consts::ARCH,
@@ -708,7 +728,10 @@ pub fn unfinished_update(
         .flatten()
         .filter_map(|e| {
             let name = e.file_name().to_string_lossy().to_string();
-            let version = name.strip_prefix("TraceDraw-")?.strip_suffix("-setup.log")?;
+            let version = name
+                .strip_prefix("Rui-")
+                .or_else(|| name.strip_prefix("TraceDraw-"))?
+                .strip_suffix("-setup.log")?;
             is_newer(version, current).then(|| (version.to_string(), e.path()))
         })
         .max_by(|a, b| {
@@ -1359,7 +1382,7 @@ fn stage(
         }
         InstallTarget::Setup => {
             let dir = staging_dir()?;
-            let file = dir.join(format!("TraceDraw-{}-setup.exe", safe_version(version)));
+            let file = dir.join(format!("Rui-{}-setup.exe", safe_version(version)));
             save_verified(body, package, &file, progress)?;
             Ok((setup_launch(&file), false))
         }
@@ -1812,6 +1835,20 @@ impl Installer {
         }
     }
 
+    /// Download `package` using an optional mirror prefix (keeping
+    /// SHA-256 verification against the official GitHub digest).
+    pub fn start_with_mirror(
+        &self,
+        version: String,
+        mut package: Package,
+        target: InstallTarget,
+        ctx: Option<egui::Context>,
+        mirror_prefix: &str,
+    ) {
+        package.url = crate::rui_brand::apply_mirror_prefix(&package.url, mirror_prefix);
+        self.start(version, package, target, ctx);
+    }
+
     /// Download `package` and put it in place of `target`, unless an
     /// install is running.
     pub fn start(
@@ -2145,6 +2182,11 @@ mod tests {
         assert!(!is_newer("v0.3.9", "0.4.0"));
         assert!(!is_newer("nightly", "0.4.0"));
         assert!(!is_newer("v0.5.0-rc1", "0.5.0"));
+        assert!(is_newer("v0.64.0-rui.1", "0.64.0"));
+        assert!(is_newer("v0.64.0-rui.2", "0.64.0-rui.1"));
+        assert!(!is_newer("v0.64.0-rui.1", "0.64.0-rui.1"));
+        assert!(!is_newer("v0.64.0-rui.1", "0.64.0-rui.2"));
+        assert!(is_newer("v0.65.0-rui.1", "0.64.0-rui.99"));
     }
 
     /// Every system, processor and kind of install gets exactly its own
