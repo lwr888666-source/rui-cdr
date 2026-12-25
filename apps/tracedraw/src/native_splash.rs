@@ -407,13 +407,13 @@ mod imp {
                 *p = Some(Paint {
                     icon: icon_image(),
                     started: web_time::Instant::now(),
-                    name: "TraceDraw".into(),
+                    name: crate::rui_brand::APP_NAME.into(),
                     tagline: crate::i18n::tr("dialog.about_tagline"),
                     copyright: crate::i18n::trf(
                         "dialog.about_copyright",
-                        &[("name", env!("CARGO_PKG_AUTHORS"))],
+                        &[("name", crate::rui_brand::AUTHOR_NAME)],
                     ),
-                    version: format!("v{}", env!("CARGO_PKG_VERSION")),
+                    version: format!("v{}", crate::rui_brand::display_version()),
                 });
             }
         }
@@ -441,7 +441,7 @@ mod imp {
 
     unsafe fn run_window() {
         let instance = GetModuleHandleW(std::ptr::null());
-        let class = wide("TraceDrawSystemSplash");
+        let class = wide("RuiSystemSplash");
         let wc = WNDCLASSW {
             style: 0,
             lpfnWndProc: Some(window_proc),
@@ -473,7 +473,7 @@ mod imp {
         if CLOSED.load(Ordering::SeqCst) {
             return;
         }
-        let title = wide("TraceDraw");
+        let title = wide(crate::rui_brand::APP_NAME);
         // In front of the windows already open (#4584).
         let hwnd = CreateWindowExW(
             WS_EX_APPWINDOW | WS_EX_TOPMOST,

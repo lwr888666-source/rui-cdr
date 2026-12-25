@@ -95,7 +95,14 @@ pub fn tr_in(code: &str, key: &str) -> String {
         .lock()
         .ok()
         .and_then(|mut t| t.entry(code.to_string()).or_insert_with(|| parse(src)).get(key).cloned());
-    found.unwrap_or_else(|| tr(key))
+    match found {
+        Some(v) => {
+            #[cfg(not(test))]
+            let v = crate::rui_brand::apply_brand_text(v);
+            v
+        }
+        None => tr(key),
+    }
 }
 
 /// Where the browser build fetches a language's file from, relative to
@@ -438,9 +445,15 @@ pub fn tr(key: &str) -> String {
     }
     if let Ok(st) = state().read() {
         if let Some(v) = st.table.get(key) {
+            #[cfg(not(test))]
+            return crate::rui_brand::apply_brand_text(v.clone());
+            #[cfg(test)]
             return v.clone();
         }
         if let Some(v) = st.english.get(key) {
+            #[cfg(not(test))]
+            return crate::rui_brand::apply_brand_text(v.clone());
+            #[cfg(test)]
             return v.clone();
         }
     }
@@ -702,7 +715,7 @@ pub fn startup_language<S: AsRef<str>>(
     installer: Option<&str>,
     system: &[S],
 ) -> &'static str {
-    let from_system = || best_language(system).unwrap_or("en");
+    let from_system = || best_language(system).unwrap_or("zh-CN");
     if saved.trim().eq_ignore_ascii_case(SYSTEM) {
         return from_system();
     }

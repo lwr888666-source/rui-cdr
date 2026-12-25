@@ -14,17 +14,17 @@
 #endif
 
 [Setup]
-AppId={{7E6E3B5C-4C1E-4F7B-9D7A-2B9D5C1A0E11}
-AppName=TraceDraw
+AppId={{9A4F2C81-6E3D-4B5A-A1C7-8F2E4D6B9012}
+AppName=Rui
 AppVersion={#Version}
-AppPublisher=TraceDraw
-AppCopyright=Copyright (c) 2026 TraceDraw members and contributors
-AppPublisherURL=https://github.com/tracedraw/tracedraw
-DefaultDirName={autopf}\TraceDraw
-DefaultGroupName=TraceDraw
+AppPublisher=Rui
+AppCopyright=Copyright (c) 2026 Rui
+AppPublisherURL=https://github.com/lwr888666-source/rui-cdr
+DefaultDirName={autopf}\Rui
+DefaultGroupName=Rui
 UninstallDisplayIcon={app}\tracedraw.exe
 OutputDir=..\..\dist
-OutputBaseFilename=tracedraw-{#Version}-windows-{#Arch}-setup
+OutputBaseFilename=Rui-{#Version}-windows-{#Arch}-setup
 SetupIconFile=..\..\assets\icon\tracedraw.ico
 Compression=lzma2
 SolidCompression=yes
@@ -70,6 +70,7 @@ ShowLanguageDialog=no
 ; but Inno Setup does not ship (Arabic, Bengali, Hindi, Indonesian,
 ; Simplified and Traditional Chinese) run the wizard in English and need
 ; their .isl committed here; that is a follow-up.
+Name: "chinesesimplified"; MessagesFile: "languages\ChineseSimplified.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "czech"; MessagesFile: "compiler:Languages\Czech.isl"
@@ -98,6 +99,7 @@ russian.Use64Setup=Это 32-битный TraceDraw для 32-битной Windo
 spanish.Use64Setup=Este es TraceDraw de 32 bits, para Windows de 32 bits. Su Windows es de 64 bits: el instalador x86_64 (tracedraw-...-windows-x86_64-setup.exe) es más rápido y puede usar toda la memoria. ¿Instalar la versión de 32 bits de todos modos?
 turkish.Use64Setup=Bu, 32 bit Windows için 32 bit TraceDraw'dur. Windows'unuz 64 bit: x86_64 kurulumu (tracedraw-...-windows-x86_64-setup.exe) daha hızlıdır ve tüm belleği kullanabilir. Yine de 32 bit sürüm kurulsun mu?
 english.ExplorerTags=Show drawing tags, authors and rating in Explorer (all users)
+chinesesimplified.ExplorerTags=在资源管理器中显示图纸标签、作者和评分（所有用户）
 brazilianportuguese.ExplorerTags=Mostrar etiquetas, autores e classificação dos desenhos no Explorer (todos os usuários)
 czech.ExplorerTags=Zobrazit štítky, autory a hodnocení kreseb v Průzkumníku (všichni uživatelé)
 dutch.ExplorerTags=Labels, auteurs en waardering van tekeningen tonen in Verkenner (alle gebruikers)
@@ -111,6 +113,8 @@ spanish.ExplorerTags=Mostrar etiquetas, autores y clasificación de los dibujos 
 turkish.ExplorerTags=Çizimlerin etiketlerini, yazarlarını ve derecelendirmesini Gezgin'de göster (tüm kullanıcılar)
 english.AddToPath=Add tracedraw-cli to PATH
 english.CommandLine=Command line:
+chinesesimplified.AddToPath=将命令行工具 tracedraw-cli 添加到 PATH
+chinesesimplified.CommandLine=命令行工具：
 brazilianportuguese.AddToPath=Adicionar tracedraw-cli ao PATH
 brazilianportuguese.CommandLine=Linha de comando:
 czech.AddToPath=Přidat tracedraw-cli do proměnné PATH
@@ -133,9 +137,12 @@ spanish.AddToPath=Añadir tracedraw-cli al PATH
 spanish.CommandLine=Línea de comandos:
 turkish.AddToPath=tracedraw-cli'yi PATH'e ekle
 turkish.CommandLine=Komut satırı:
-english.AppLanguageTitle=TraceDraw's language
-english.AppLanguageDescription=Choose the language TraceDraw starts in. System language follows the language of Windows. You can change it later in Tools > Options > Global > General.
+english.AppLanguageTitle=Rui's language
+english.AppLanguageDescription=Choose the language Rui starts in. System language follows the language of Windows. You can change it later in Tools > Options > Global > General.
 english.AppLanguageSystem=System language
+chinesesimplified.AppLanguageTitle=Rui 界面语言
+chinesesimplified.AppLanguageDescription=选择 Rui 启动时使用的界面语言。后续可在 工具 > 选项 > 全局 > 常规 中随时修改。
+chinesesimplified.AppLanguageSystem=跟随系统语言
 brazilianportuguese.AppLanguageTitle=Idioma do TraceDraw
 brazilianportuguese.AppLanguageDescription=Escolha o idioma em que o TraceDraw inicia. Idioma do sistema segue o idioma do Windows. Você pode mudá-lo depois em Ferramentas > Opções > Global > Geral.
 brazilianportuguese.AppLanguageSystem=Idioma do sistema
@@ -188,9 +195,9 @@ Source: "..\..\LICENSE-MIT"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\LICENSE-APACHE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\TraceDraw"; Filename: "{app}\tracedraw.exe"
-Name: "{group}\{cm:UninstallProgram,TraceDraw}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\TraceDraw"; Filename: "{app}\tracedraw.exe"; Tasks: desktopicon
+Name: "{group}\Rui"; Filename: "{app}\tracedraw.exe"
+Name: "{group}\{cm:UninstallProgram,Rui}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\Rui"; Filename: "{app}\tracedraw.exe"; Tasks: desktopicon
 
 [Registry]
 ; .tdraw file association
@@ -267,7 +274,7 @@ Root: HKA; Subkey: "Software\TraceDraw"; ValueType: string; ValueName: "Installe
 Root: HKA; Subkey: "{code:PathRegKey}"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Tasks: addtopath; Check: NeedsAddPath('{app}')
 
 [Run]
-Filename: "{app}\tracedraw.exe"; Description: "{cm:LaunchProgram,TraceDraw}"; Flags: nowait postinstall skipifsilent shellexec runasoriginaluser
+Filename: "{app}\tracedraw.exe"; Description: "{cm:LaunchProgram,Rui}"; Flags: nowait postinstall skipifsilent shellexec runasoriginaluser
 ; Help > Updates > Install runs this setup quietly with /relaunch=1 once TraceDraw has
 ; exited; the new version then starts by itself (the entry above is for the wizard).
 Filename: "{app}\tracedraw.exe"; Flags: nowait shellexec runasoriginaluser; Check: RelaunchRequested

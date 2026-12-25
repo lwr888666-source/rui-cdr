@@ -50,7 +50,7 @@ fn banner(ui: &mut Ui, icon: Option<&TextureHandle>) {
         brand::TAGLINE,
     );
     let version = painter.layout_no_wrap(
-        format!("{} {}", tr("dialog.version"), env!("CARGO_PKG_VERSION")),
+        format!("{} {}", tr("dialog.version"), crate::rui_brand::display_version()),
         FontId::proportional(11.5),
         Color32::from_rgb(0xE4, 0xEC, 0xF8),
     );
@@ -97,13 +97,11 @@ fn banner(ui: &mut Ui, icon: Option<&TextureHandle>) {
         crate::ui::about_season::paint(&painter, rect, ui.input(|i| i.time));
         ui.ctx().request_repaint();
     }
-    if crate::ui::stars_show::REACHED {
-        sky_star(ui, &painter, rect);
-    }
 }
 
 /// A small star in the banner's sky, above the curve and its node: the
 /// stars on GitHub. A click plays the thank-you again, once.
+#[allow(dead_code)]
 fn sky_star(ui: &mut Ui, painter: &egui::Painter, rect: Rect) {
     let c = Pos2::new(
         rect.left() + rect.width() * 0.885,
@@ -162,7 +160,7 @@ pub fn about_dialog(app: &mut App, ctx: &Context, close: &mut bool) {
             .spacing([22.0, 10.0])
             .show(ui, |ui| {
                 fact(ui, &tr("dialog.about_author"), |ui| {
-                    ui.label(env!("CARGO_PKG_AUTHORS"));
+                    ui.label(crate::rui_brand::AUTHOR_NAME);
                 });
                 fact(ui, &tr("dialog.about_license"), |ui| {
                     ui.label(tr("dialog.about_license_value"));
@@ -180,20 +178,12 @@ pub fn about_dialog(app: &mut App, ctx: &Context, close: &mut bool) {
                         app.open_url(repo);
                     }
                 });
-                fact(ui, &tr("dialog.about_built"), |ui| {
-                    ui.add(egui::Label::new(tr("dialog.about_ai")).wrap());
-                });
-                fact(ui, &tr("dialog.about_thanks"), |ui| {
-                    if let Some(url) = crate::ui::thanks::about_names(ui) {
-                        app.open_url(&url);
-                    }
-                });
             });
         ui.add_space(14.0);
         ui.label(
             RichText::new(trf(
                 "dialog.about_copyright",
-                &[("name", env!("CARGO_PKG_AUTHORS"))],
+                &[("name", crate::rui_brand::AUTHOR_NAME)],
             ))
             .size(12.0)
             .color(Tokens::text_dim()),

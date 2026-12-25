@@ -280,6 +280,91 @@ fn paint(
 ) {
     let rect = ui.max_rect();
     let painter = ui.painter_at(rect);
+
+    if let Some(tex) = brand::splash_texture(ui.ctx()) {
+        // Custom Rui ink-sketch splash screen
+        painter.image(
+            tex.id(),
+            rect,
+            Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
+            Color32::WHITE,
+        );
+
+        let w = rect.width();
+        let h = rect.height();
+        let s = (w / SIZE.x).min(h / SIZE.y).max(0.5);
+
+        let track_left = rect.left() + w * (68.0 / 1024.0);
+        let track_right = rect.left() + w * (406.0 / 1024.0);
+        let track_y = rect.top() + h * (448.0 / 607.0);
+        let track_width = track_right - track_left;
+
+        // Subtle gray track + crisp black ink progress bar
+        painter.line_segment(
+            [Pos2::new(track_left, track_y), Pos2::new(track_right, track_y)],
+            Stroke::new(2.5 * s, Color32::from_rgb(215, 214, 212)),
+        );
+        let p = progress.clamp(0.0, 1.0);
+        let fill_x = track_left + track_width * p;
+        if fill_x > track_left {
+            painter.line_segment(
+                [Pos2::new(track_left, track_y), Pos2::new(fill_x, track_y)],
+                Stroke::new(3.0 * s, Color32::from_rgb(24, 24, 24)),
+            );
+        }
+
+        if let Some(text) = status {
+            let status_y = rect.top() + h * (423.0 / 607.0);
+            let status_galley = painter.layout_no_wrap(
+                text.to_string(),
+                FontId::proportional(11.5 * s),
+                Color32::from_rgb(85, 85, 85),
+            );
+            let text_h = status_galley.size().y;
+            painter.galley(
+                Pos2::new(track_left, status_y - text_h / 2.0),
+                status_galley,
+                Color32::from_rgb(85, 85, 85),
+            );
+        }
+
+        let pct_text = format!("{}%", (p * 100.0).round() as u32);
+        let pct_galley = painter.layout_no_wrap(
+            pct_text,
+            FontId::proportional(11.0 * s),
+            Color32::from_rgb(105, 105, 105),
+        );
+        let pct_w = pct_galley.size().x;
+        let pct_y = rect.top() + h * (460.0 / 607.0);
+        painter.galley(
+            Pos2::new(track_right - pct_w, pct_y - pct_galley.size().y / 2.0),
+            pct_galley,
+            Color32::from_rgb(105, 105, 105),
+        );
+
+        let ver_text = format!("v{}", crate::rui_brand::display_version());
+        let ver_galley = painter.layout_no_wrap(
+            ver_text,
+            FontId::proportional(10.5 * s),
+            Color32::from_rgb(120, 120, 120),
+        );
+        let ver_w = ver_galley.size().x;
+        painter.galley(
+            Pos2::new(track_left, pct_y - ver_galley.size().y / 2.0),
+            ver_galley,
+            Color32::from_rgb(120, 120, 120),
+        );
+        let _ = (ver_w, texts, icon);
+
+        painter.rect_stroke(
+            rect.shrink(0.5),
+            CornerRadius::ZERO,
+            Stroke::new(1.0, Color32::from_rgb(220, 220, 220)),
+            egui::StrokeKind::Inside,
+        );
+        return;
+    }
+
     brand::gradient(&painter, rect);
     let s = (rect.width() / SIZE.x).min(rect.height() / SIZE.y).max(0.5);
     brand::curves(&painter, rect, 1.35 * s, &[0.24, 0.62]);
@@ -305,8 +390,6 @@ fn paint(
         painter.galley(Pos2::new(left + 2.0 * s, y), g, brand::TAGLINE);
     }
 
-    // A darker strip along the bottom for the status, the progress bar
-    // and the footer, over the ends of the curves.
     let bar_y = rect.bottom() - 54.0 * s;
     let strip = Rect::from_min_max(
         Pos2::new(rect.left(), bar_y - 40.0 * s),
@@ -323,7 +406,6 @@ fn paint(
         Stroke::new(1.0, Color32::from_white_alpha(22)),
     );
 
-    // The progress bar with the status above it.
     let track = Rect::from_min_max(
         Pos2::new(rect.left() + pad, bar_y),
         Pos2::new(rect.right() - pad, bar_y + 3.0 * s),
@@ -346,14 +428,13 @@ fn paint(
         );
     }
 
-    // The footer: copyright on the left, version on the right.
     let foot_y = rect.bottom() - 34.0 * s;
     let small = FontId::proportional(11.5 * s);
     if texts {
         let g = painter.layout_no_wrap(
             trf(
                 "dialog.about_copyright",
-                &[("name", env!("CARGO_PKG_AUTHORS"))],
+                &[("name", crate::rui_brand::AUTHOR_NAME)],
             ),
             small.clone(),
             brand::FOOTNOTE,
@@ -361,7 +442,7 @@ fn paint(
         painter.galley(Pos2::new(track.left(), foot_y), g, brand::FOOTNOTE);
     }
     let v = painter.layout_no_wrap(
-        format!("v{}", env!("CARGO_PKG_VERSION")),
+        format!("v{}", crate::rui_brand::display_version()),
         small,
         brand::FOOTNOTE,
     );

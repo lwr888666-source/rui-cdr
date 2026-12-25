@@ -6,7 +6,7 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
-description = "TraceDraw: an open-source vector illustration editor"
+description = "Rui: an open-source vector illustration editor"
 
 [[bin]]
 name = "tracedraw"

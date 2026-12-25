@@ -38,6 +38,29 @@ pub(crate) fn icon_image() -> Option<egui::ColorImage> {
     ))
 }
 
+/// The custom Rui ink-sketch splash background texture.
+pub fn splash_texture(ctx: &Context) -> Option<TextureHandle> {
+    let id = egui::Id::new("brand_splash_texture");
+    if let Some(t) = ctx.data(|d| d.get_temp::<TextureHandle>(id)) {
+        return Some(t);
+    }
+    let color = splash_image()?;
+    let tex = ctx.load_texture("brand_splash", color, egui::TextureOptions::LINEAR);
+    ctx.data_mut(|d| d.insert_temp(id, tex.clone()));
+    Some(tex)
+}
+
+/// The embedded Rui splash artwork as an egui image.
+pub(crate) fn splash_image() -> Option<egui::ColorImage> {
+    let bytes = include_bytes!("../../../../assets/rui/splash.png");
+    let img = image::load_from_memory(bytes).ok()?.to_rgba8();
+    let (w, h) = (img.width() as usize, img.height() as usize);
+    Some(egui::ColorImage::from_rgba_unmultiplied(
+        [w, h],
+        img.as_raw(),
+    ))
+}
+
 /// Paint the icon texture into `rect`.
 pub fn paint_icon(painter: &Painter, icon: Option<&TextureHandle>, rect: Rect) {
     if let Some(tex) = icon {
@@ -161,22 +184,19 @@ pub fn curves(painter: &Painter, r: Rect, scale: f32, nodes: &[f32]) {
     }
 }
 
-/// "TraceDraw" laid out in the bold face at `size`: "Trace" in white,
-/// "Draw" in the light blue accent.
+/// "Rui" laid out in the bold face at `size`.
 pub fn name_galley(painter: &Painter, size: f32) -> Arc<egui::Galley> {
     let mut job = egui::text::LayoutJob::default();
     let font = crate::theme::bold(size);
-    for (part, color) in [("Trace", Color32::WHITE), ("Draw", NAME_ACCENT)] {
-        job.append(
-            part,
-            0.0,
-            egui::TextFormat {
-                font_id: font.clone(),
-                color,
-                ..Default::default()
-            },
-        );
-    }
+    job.append(
+        crate::rui_brand::APP_NAME,
+        0.0,
+        egui::TextFormat {
+            font_id: font,
+            color: Color32::WHITE,
+            ..Default::default()
+        },
+    );
     painter.layout_job(job)
 }
 

@@ -20,10 +20,10 @@ members = [
 [workspace.package]
 version = "0.64.0"
 edition = "2021"
-authors = ["TraceDraw members and contributors"]
+authors = ["Rui"]
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/tracedraw/tracedraw"
-homepage = "https://github.com/tracedraw/tracedraw"
+repository = "https://github.com/lwr888666-source/rui-cdr"
+homepage = "https://github.com/lwr888666-source/rui-cdr"
 rust-version = "1.89"
 
 [workspace.dependencies]
