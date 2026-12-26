@@ -437,10 +437,6 @@ thread_local! {
 /// TraceDraw-Only Features underlines them with a dashed line in the
 /// TraceDraw colour (#4680).
 pub const TRACEDRAW_ONLY: &[&str] = &[
-    "menu.file.github",
-    "menu.file.github_open",
-    "menu.file.github_save",
-    "menu.file.github_history",
     "menu.file.combine_files",
     "menu.file.save_pages_as_files",
     "menu.edit.copy_visible_area",
@@ -1863,8 +1859,6 @@ pub(crate) mod replay {
         "menu.file.send_to_mail",
         "menu.tools.macros_load",
         "menu.help.updates",
-        "menu.help.community",
-        "menu.help.support",
         "menu.file.open",
         "menu.file.save",
         "menu.file.save_as",
@@ -3866,21 +3860,6 @@ fn file_menu(app: &mut App, ui: &mut Ui) {
                 app.recent_thumbs.clear();
                 app.settings.save();
             }
-        }
-    });
-    sub(ui, "menu.file.github", |ui| {
-        if item(ui, "menu.file.github_open", "", true) {
-            app.github.status.clear();
-            app.dialog = Dialog::GithubOpen(app.github_form(false));
-        }
-        if item(ui, "menu.file.github_save", "", doc) {
-            app.github.status.clear();
-            app.dialog = Dialog::GithubSave(app.github_form(true));
-        }
-        if item(ui, "menu.file.github_history", "", app.remote.is_some()) {
-            app.github.status.clear();
-            app.github.history = None;
-            app.dialog = Dialog::GithubHistory;
         }
     });
     sep(ui);
@@ -7052,12 +7031,6 @@ fn help_menu(app: &mut App, ui: &mut Ui) {
     if item(ui, "menu.help.message_settings", "", true) {
         app.dialog = Dialog::Options;
         app.options_page = crate::ui::dialogs::OptionsPage::General;
-    }
-    if item(ui, "menu.help.community", "", true) {
-        app.open_url("https://github.com/tracedraw/tracedraw/discussions");
-    }
-    if item(ui, "menu.help.support", "", true) {
-        app.open_url("https://github.com/tracedraw/tracedraw/issues");
     }
     sep(ui);
     if item(ui, "menu.help.about", "", true) {

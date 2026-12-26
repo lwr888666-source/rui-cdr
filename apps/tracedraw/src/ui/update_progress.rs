@@ -363,8 +363,8 @@ fn buttons(ui: &mut Ui, phase: &Phase) -> Option<Action> {
             }
         }
         Phase::Failed(_) => {
-            if push_button(ui, &tr("updates.website"), false, true) {
-                action = Some(Action::Website);
+            if push_button(ui, &tr("dialog.close"), false, true) {
+                action = Some(Action::Close);
             }
             if push_button(ui, &tr("updates.try_again"), true, true) {
                 action = Some(Action::TryAgain);
@@ -407,7 +407,7 @@ fn header(ui: &mut Ui, version: &str, new: &str) {
 /// or Try Again; Escape and the close button answer [`Action::Close`].
 pub fn dialog(ctx: &Context, version: &str, new: &str, phase: &Phase) -> Option<Action> {
     let mut action = None;
-    let closed = crate::ui::chrome::dialog(ctx, "update_progress", "TraceDraw", SIZE, |ui| {
+    let closed = crate::ui::chrome::dialog(ctx, "update_progress", crate::rui_brand::APP_NAME, SIZE, |ui| {
         let body = ui.max_rect();
         let edge = crate::ui::chrome::EDGE;
         let inner = Rect::from_min_max(

@@ -183,7 +183,7 @@ fn report(dir: &Path, stuck: u64) -> String {
         &crate::time_tracker::local_zone(),
     );
     let mut text = format!(
-        "TraceDraw {} took long over a step\n\
+        "Rui {} 响应超时\n\
          When: {when}\n\
          Busy for: {} s (when this was written)\n\
          Last step of the frame done: {step}\n\
@@ -339,7 +339,7 @@ fn offer(problem: Problem, path: &Path) -> Option<Offer> {
 /// after looking at it), the version and the system.
 pub fn issue_url(offer: &Offer) -> String {
     let title = match offer.problem {
-        Problem::CrashLast => "TraceDraw closed with an error",
+        Problem::CrashLast => "Rui 异常退出",
     };
     let file = offer
         .path

@@ -3679,24 +3679,21 @@ pub fn show(app: &mut App, ctx: &Context) {
                             close = true;
                         }
                         Some(Action::TryAgain) => {
-                            match r.installer.clone().zip(crate::updates::install_target()) {
-                                Some((package, target)) => app.installer.start_with_mirror(
+                            if let Some((package, target)) =
+                                r.installer.clone().zip(crate::updates::install_target())
+                            {
+                                app.installer.start_with_mirror(
                                     r.version.clone(),
                                     package,
                                     target,
                                     Some(ctx.clone()),
                                     &app.settings.update_mirror_prefix,
-                                ),
-                                None => {
-                                    let url = r.download.clone().unwrap_or_else(|| r.page.clone());
-                                    app.open_url(&url);
-                                    close = true;
-                                }
+                                );
+                            } else {
+                                close = true;
                             }
                         }
                         Some(Action::Website) => {
-                            let url = r.download.clone().unwrap_or_else(|| r.page.clone());
-                            app.open_url(&url);
                             close = true;
                         }
                         // A download goes on behind the card.
@@ -3735,20 +3732,14 @@ pub fn show(app: &mut App, ctx: &Context) {
                         "updates.available",
                         &[("new", &r.version), ("version", version)],
                     );
-                    let (download, notes, skip) = (
-                        tr("updates.download"),
-                        tr("updates.notes"),
-                        tr("updates.skip"),
-                    );
-                    // An AppImage, a Windows setup copy and a macOS app
-                    // update themselves in place.
+                    let skip = tr("updates.skip");
                     let in_place = r.installer.clone().zip(crate::updates::install_target());
                     let install_label = tr("updates.install");
                     let mut labels: Vec<&str> = Vec::new();
                     if in_place.is_some() {
                         labels.push(&install_label);
                     }
-                    labels.extend([download.as_str(), &notes, &skip, &close_label]);
+                    labels.extend([skip.as_str(), &close_label]);
                     let first = usize::from(in_place.is_some());
                     match crate::ui::chrome::message_box(
                         ctx,
@@ -3775,12 +3766,6 @@ pub fn show(app: &mut App, ctx: &Context) {
                             }
                         }
                         Some(0) => {
-                            let url = r.download.clone().unwrap_or_else(|| r.page.clone());
-                            app.open_url(&url);
-                            close = true;
-                        }
-                        Some(1) => app.open_url(&r.page),
-                        Some(2) => {
                             app.settings.skipped_update = r.version.clone();
                             close = true;
                         }
@@ -3790,19 +3775,15 @@ pub fn show(app: &mut App, ctx: &Context) {
                 }
                 UpdateState::Failed(e) => {
                     let text = trf("updates.failed", &[("error", &e)]);
-                    let open = tr("updates.open_releases");
-                    match crate::ui::chrome::message_box(
+                    if crate::ui::chrome::message_box(
                         ctx,
                         crate::ui::chrome::MessageIcon::Info,
                         &text,
-                        &[&open, &close_label],
-                    ) {
-                        Some(0) => {
-                            app.open_url(crate::updates::RELEASES_PAGE);
-                            close = true;
-                        }
-                        Some(_) => close = true,
-                        None => {}
+                        &[&close_label],
+                    )
+                    .is_some()
+                    {
+                        close = true;
                     }
                 }
             }
@@ -3882,26 +3863,15 @@ pub fn show(app: &mut App, ctx: &Context) {
                 Problem::CrashLast => tr("report.crash_last"),
             };
             let text = format!("{what}\n\n{}", tr("report.body"));
-            let (send, show, later) = (tr("report.send"), tr("report.show"), tr("report.not_now"));
+            let (show, later) = (tr("report.show"), tr("report.not_now"));
             match crate::ui::chrome::message_box_closing_with(
                 ctx,
                 crate::ui::chrome::MessageIcon::Info,
                 &text,
-                &[&send, &show, &later],
-                2,
+                &[&show, &later],
+                1,
             ) {
                 Some(0) => {
-                    let url = crate::hang_watch::issue_url(offer);
-                    let folder = offer.path.parent().map(std::path::Path::to_path_buf);
-                    app.open_url(&url);
-                    if let Some(folder) = folder {
-                        if let Err(e) = crate::export::open_with_system(&folder) {
-                            app.status = e;
-                        }
-                    }
-                    close = true;
-                }
-                Some(1) => {
                     let path = offer.path.clone();
                     if let Err(e) = crate::export::open_with_system(&path) {
                         app.status = e;
@@ -3945,13 +3915,7 @@ pub fn show(app: &mut App, ctx: &Context) {
         }
         Dialog::OpenNotes(notes) => {
             let ok = tr("dialog.ok");
-            let report = tr("notes.report");
-            // Unread objects: a way to send the file in.
-            let buttons: Vec<&str> = if notes.unread > 0 {
-                vec![&ok, &report]
-            } else {
-                vec![&ok]
-            };
+            let buttons: Vec<&str> = vec![&ok];
             let text = notes.text();
             // Shrunk pictures alone: no warning to turn off.
             let picked = if notes.unread == 0 && notes.fonts.is_empty() {
@@ -3971,7 +3935,7 @@ pub fn show(app: &mut App, ctx: &Context) {
                     &mut notes.dont_show,
                 )
             };
-            if let Some(i) = picked {
+            if picked.is_some() {
                 if notes.dont_show {
                     if notes.unread > 0 {
                         app.settings.warnings.unread_objects = false;
@@ -3980,9 +3944,6 @@ pub fn show(app: &mut App, ctx: &Context) {
                         app.settings.warnings.missing_fonts = false;
                     }
                     app.settings.save();
-                }
-                if i == 1 && notes.unread > 0 {
-                    app.open_url(crate::ui::dialogs::CDR_ISSUE);
                 }
                 close = true;
             }

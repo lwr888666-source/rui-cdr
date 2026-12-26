@@ -90,6 +90,7 @@ pub(crate) const RELEASES: &[Release] = &[
 ];
 
 /// The GitHub release page of `version`, with its full list of changes.
+#[allow(dead_code)]
 pub(crate) fn release_page(version: &str) -> String {
     format!("https://github.com/tracedraw/tracedraw/releases/tag/v{version}")
 }
@@ -113,7 +114,7 @@ pub fn welcome_screen(app: &mut App, ui: &mut Ui) {
     // The tabs go on to a second line on a narrow screen (#1691).
     ui.horizontal_wrapped(|ui| {
         ui.add_space(24.0);
-        ui.heading(egui::RichText::new("TraceDraw").size(26.0));
+        ui.heading(egui::RichText::new(crate::rui_brand::APP_NAME).size(26.0));
         ui.add_space(30.0);
         for (tab, key) in [
             (WelcomeTab::GetStarted, "welcome.get_started"),
@@ -293,7 +294,6 @@ fn start_buttons(app: &mut App, ui: &mut Ui) {
             .color(Tokens::text_dim())
             .size(11.0),
     );
-    crate::ui::thanks::welcome_card(app, ui);
 }
 
 /// The recent documents heading, list and Clear button; the list scrolls
@@ -837,7 +837,6 @@ fn workspace(app: &mut App, ui: &mut Ui) {
 /// others closed; a row opens to its paragraph and a link to its release
 /// page. Gives the address of a link clicked.
 fn news(ui: &mut Ui) -> Option<String> {
-    let mut open = None;
     ui.horizontal_top(|ui| {
         ui.add_space(24.0);
         ui.vertical(|ui| {
@@ -850,20 +849,11 @@ fn news(ui: &mut Ui) -> Option<String> {
                     .default_open(i == 0)
                     .show(ui, |ui| {
                         ui.add(egui::Label::new(tr(r.body)).selectable(true));
-                        ui.add_space(2.0);
-                        let url = release_page(r.version);
-                        if ui
-                            .link(tr("welcome.news.more"))
-                            .on_hover_text(&url)
-                            .clicked()
-                        {
-                            open = Some(url);
-                        }
                     });
             }
         });
     });
-    open
+    None
 }
 
 fn learn(ui: &mut Ui) {
@@ -908,7 +898,7 @@ fn templates(app: &mut App, ui: &mut Ui) {
             ui.strong(tr("welcome.my_templates"));
             if ui.ibutton("welcome.open_template").clicked() {
                 crate::files::Dialog::new()
-                    .add_filter("TraceDraw template", &["tdt", "tdraw"])
+                    .add_filter("Rui 模板 (*.tdt, *.tdraw)", &["tdt", "tdraw"])
                     .pick_file(app, |app, p| app.open_as_template(p));
             }
             let dir = crate::settings::config_dir().map(|d| d.join("templates"));

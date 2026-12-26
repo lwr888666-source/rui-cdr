@@ -238,7 +238,7 @@ fn message(text: String) {
     #[cfg(not(target_os = "android"))]
     let _ = rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
-        .set_title("TraceDraw")
+        .set_title(crate::rui_brand::APP_NAME)
         .set_description(text)
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
@@ -257,7 +257,7 @@ fn show(report: &str, saved: Option<&Path>) {
     let mut text = format!("{first}\n\n");
     if let Some(p) = saved {
         text.push_str(&format!(
-            "The details are in {}. Please attach that file to an issue at https://github.com/tracedraw/tracedraw/issues",
+            "错误详情已保存在 {}，请联系 Rui 技术支持。",
             p.display()
         ));
     }

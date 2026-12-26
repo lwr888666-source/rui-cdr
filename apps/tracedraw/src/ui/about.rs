@@ -1,14 +1,9 @@
-//! Help > About TraceDraw: a deep blue banner with the application icon,
-//! the name, the tagline and the version over a few faint curves with a
-//! selected node (see `brand.rs`), then a short description, the facts
-//! (author, license, source code, how it is built) as a two-column list,
-//! the copyright line and a Close button.
+//! Help > About Rui: private customized edition dialog.
 
 use crate::app::App;
-use crate::i18n::{tr, trf};
+use crate::i18n::tr;
 use crate::theme::Tokens;
 use crate::ui::brand;
-use crate::ui::tips::RichTip;
 use egui::{
     Color32, Context, CornerRadius, FontId, Pos2, Rect, RichText, Sense, Stroke, TextureHandle, Ui,
     Vec2,
@@ -45,12 +40,12 @@ fn banner(ui: &mut Ui, icon: Option<&TextureHandle>) {
 
     let name = brand::name_galley(&painter, 29.0);
     let tagline = painter.layout_no_wrap(
-        tr("dialog.about_tagline"),
-        FontId::proportional(14.5),
+        "专业矢量图形设计软件 · 专属定制版".to_string(),
+        FontId::proportional(14.0),
         brand::TAGLINE,
     );
     let version = painter.layout_no_wrap(
-        format!("{} {}", tr("dialog.version"), crate::rui_brand::display_version()),
+        format!("版本 {}", crate::rui_brand::display_version()),
         FontId::proportional(11.5),
         Color32::from_rgb(0xE4, 0xEC, 0xF8),
     );
@@ -73,54 +68,6 @@ fn banner(ui: &mut Ui, icon: Option<&TextureHandle>) {
         egui::StrokeKind::Inside,
     );
     painter.galley(chip_rect.min + Vec2::new(8.0, 3.0), version, Color32::WHITE);
-    // The ALPHA badge beside the version, its meaning on hover.
-    let alpha = painter.layout_no_wrap(
-        tr("dialog.alpha"),
-        FontId::proportional(11.5),
-        Color32::WHITE,
-    );
-    let badge = Rect::from_min_size(
-        Pos2::new(chip_rect.right() + 8.0, chip_rect.top()),
-        Vec2::new(alpha.size().x + 16.0, chip.y),
-    );
-    painter.rect(
-        badge,
-        CornerRadius::same(10),
-        Color32::from_rgb(0x2E, 0xA0, 0x43),
-        Stroke::NONE,
-        egui::StrokeKind::Inside,
-    );
-    painter.galley(badge.min + Vec2::new(8.0, 3.0), alpha, Color32::WHITE);
-    ui.interact(badge, ui.id().with("about_alpha"), Sense::hover())
-        .rich_tip(tr("dialog.alpha_tip"));
-    if crate::ui::about_season::today() {
-        crate::ui::about_season::paint(&painter, rect, ui.input(|i| i.time));
-        ui.ctx().request_repaint();
-    }
-}
-
-/// A small star in the banner's sky, above the curve and its node: the
-/// stars on GitHub. A click plays the thank-you again, once.
-#[allow(dead_code)]
-fn sky_star(ui: &mut Ui, painter: &egui::Painter, rect: Rect) {
-    let c = Pos2::new(
-        rect.left() + rect.width() * 0.885,
-        rect.top() + rect.height() * 0.24,
-    );
-    let hit = Rect::from_center_size(c, Vec2::splat(22.0));
-    let resp = ui
-        .interact(hit, ui.id().with("about_sky_star"), Sense::click())
-        .on_hover_cursor(egui::CursorIcon::PointingHand)
-        .rich_tip(tr("stars.about_tip"));
-    let gold = Color32::from_rgb(0xE3, 0xB3, 0x41);
-    let r = if resp.hovered() { 8.5 } else { 6.5 };
-    let mut mesh = egui::epaint::Mesh::default();
-    crate::ui::stars_show::star(&mut mesh, c, r * 2.0, 0.0, gold.gamma_multiply(0.14));
-    crate::ui::stars_show::star(&mut mesh, c, r, 0.0, gold);
-    painter.add(mesh);
-    if resp.clicked() {
-        crate::ui::stars_show::replay(ui.ctx());
-    }
 }
 
 /// One row of the facts list: a dim label and its value.
@@ -131,18 +78,20 @@ fn fact(ui: &mut Ui, label: &str, value: impl FnOnce(&mut Ui)) {
 }
 
 /// Draw the About box; sets `close` when it should close.
-pub fn about_dialog(app: &mut App, ctx: &Context, close: &mut bool) {
+pub fn about_dialog(_app: &mut App, ctx: &Context, close: &mut bool) {
     let icon = brand::icon(ctx);
-    crate::ui::chrome::window(tr("dialog.about")).show(ctx, |ui| {
+    crate::ui::chrome::window(format!("关于 {}", crate::rui_brand::APP_NAME)).show(ctx, |ui| {
         ui.set_width(480.0);
         ui.spacing_mut().item_spacing.y = 4.0;
         banner(ui, icon.as_ref());
         ui.add_space(16.0);
         ui.add(
             egui::Label::new(
-                RichText::new(tr("dialog.about_text"))
-                    .size(13.5)
-                    .line_height(Some(20.0)),
+                RichText::new(
+                    "专为定制化矢量设计、排版与生产制图打造的桌面专业软件，支持多种主流矢量与印刷格式的高效读写与输出。",
+                )
+                .size(13.5)
+                .line_height(Some(20.0)),
             )
             .wrap(),
         );
@@ -159,44 +108,29 @@ pub fn about_dialog(app: &mut App, ctx: &Context, close: &mut bool) {
             .num_columns(2)
             .spacing([22.0, 10.0])
             .show(ui, |ui| {
-                fact(ui, &tr("dialog.about_author"), |ui| {
+                fact(ui, "版本", |ui| {
+                    ui.label(format!(
+                        "v{}（专属定制版）",
+                        crate::rui_brand::display_version()
+                    ));
+                });
+                fact(ui, "作者", |ui| {
                     ui.label(crate::rui_brand::AUTHOR_NAME);
                 });
-                fact(ui, &tr("dialog.about_license"), |ui| {
-                    ui.label(tr("dialog.about_license_value"));
-                });
-                fact(ui, &tr("dialog.about_source_label"), |ui| {
-                    let repo = env!("CARGO_PKG_REPOSITORY");
-                    if ui
-                        .link(repo)
-                        .rich_tip(crate::ui::tips::pair(
-                            "dialog.about_source_label",
-                            "dialog.about_source_desc",
-                        ))
-                        .clicked()
-                    {
-                        app.open_url(repo);
-                    }
+                fact(ui, "授权", |ui| {
+                    ui.label("私人定制专属授权");
                 });
             });
-        ui.add_space(14.0);
+        ui.add_space(16.0);
         ui.label(
-            RichText::new(trf(
-                "dialog.about_copyright",
-                &[("name", crate::rui_brand::AUTHOR_NAME)],
+            RichText::new(format!(
+                "版权所有 © 2026 {}. 保留所有权利。",
+                crate::rui_brand::AUTHOR_NAME
             ))
             .size(12.0)
             .color(Tokens::text_dim()),
         );
         ui.add_space(6.0);
-        ui.add(
-            egui::Label::new(
-                RichText::new(tr("dialog.about_trademark"))
-                    .size(11.0)
-                    .color(Tokens::text_dim()),
-            )
-            .wrap(),
-        );
         if crate::ui::chrome::button_row(ui, &[&tr("dialog.close")], false).is_some() {
             *close = true;
         }

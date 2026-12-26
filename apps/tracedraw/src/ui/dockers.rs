@@ -904,7 +904,8 @@ fn own_window(app: &mut App, ctx: &egui::Context, tab: DockerTab) {
         at
     });
     let builder =
-        egui::ViewportBuilder::default().with_title(format!("TraceDraw - {}", tab_name(tab)));
+        egui::ViewportBuilder::default()
+            .with_title(format!("{} - {}", crate::rui_brand::APP_NAME, tab_name(tab)));
     #[cfg(not(target_arch = "wasm32"))]
     let builder = builder.with_app_id(crate::splash::APP_ID);
     // Off the taskbar: on Windows the panel's window then belongs to the

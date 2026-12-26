@@ -1051,7 +1051,7 @@ fn message_box_with(
 ) -> Option<usize> {
     let mut picked = None;
     let before = take_close_request(ctx);
-    window("TraceDraw").fits_each_content().show(ctx, |ui| {
+    window(crate::rui_brand::APP_NAME).fits_each_content().show(ctx, |ui| {
         ui.set_min_width(360.0);
         ui.horizontal(|ui| {
             ui.add_space(4.0);

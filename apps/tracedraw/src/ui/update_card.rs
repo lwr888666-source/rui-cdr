@@ -131,7 +131,6 @@ pub fn show(app: &mut App, ctx: &Context) {
     let icon = crate::ui::brand::icon(ctx);
     let mut pressed = false;
     let mut cancel = false;
-    let mut notes = false;
     let mut dismiss = ctx.input(|i| i.key_pressed(egui::Key::Escape));
     egui::Area::new(egui::Id::new("update_card"))
         .anchor(Align2::CENTER_CENTER, egui::vec2(0.0, -30.0))
@@ -156,7 +155,7 @@ pub fn show(app: &mut App, ctx: &Context) {
                         crate::ui::brand::paint_icon(ui.painter(), icon.as_ref(), r);
                         ui.vertical(|ui| {
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new("TraceDraw").size(20.0).strong());
+                                ui.label(RichText::new(crate::rui_brand::APP_NAME).size(20.0).strong());
                                 ui.label(
                                     RichText::new(tr("updates.badge"))
                                         .size(11.0)
@@ -200,12 +199,6 @@ pub fn show(app: &mut App, ctx: &Context) {
                     }
                     ui.add_space(14.0);
                     ui.horizontal(|ui| {
-                        if ui
-                            .link(RichText::new(tr("welcome.whats_new")).size(14.0))
-                            .clicked()
-                        {
-                            notes = true;
-                        }
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             if crate::ui::update_progress::push_button(
                                 ui,
@@ -233,9 +226,6 @@ pub fn show(app: &mut App, ctx: &Context) {
                     });
                 });
         });
-    if notes {
-        app.open_url(&release.page);
-    }
     if cancel {
         app.installer.cancel();
     } else if dismiss {

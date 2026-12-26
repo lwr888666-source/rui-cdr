@@ -140,7 +140,7 @@ impl App {
     pub fn save_pages_as_files(&mut self) {
         let name = format!("{}.tdraw", self.doc().title);
         crate::files::Dialog::new()
-            .add_filter("TraceDraw (*.tdraw)", &["tdraw"])
+            .add_filter("Rui (*.tdraw)", &["tdraw"])
             .set_file_name(name)
             .save_file(self, |app, path| {
                 app.save_pages_to(&path);
